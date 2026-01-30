@@ -15,7 +15,17 @@
             </button>
         </div>
 
-        {{-- Form Tambah Teacher (muncul saat klik tombol Add) --}}
+        {{-- Form Search --}}
+        <form method="GET" action="{{ route('admin.teacher.index') }}" class="mb-4 flex gap-2">
+            <input type="text" name="search" value="{{ request('search') }}"
+                   placeholder="Cari guru atau mata pelajaran..."
+                   class="border rounded px-3 py-2 flex-1">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                Search
+            </button>
+        </form>
+
+        {{-- Form Tambah Teacher --}}
         <div id="addTeacherForm" class="hidden mb-6 bg-gray-100 p-4 rounded-lg shadow">
             <h2 class="text-xl font-semibold mb-3">Tambah Guru</h2>
 
@@ -72,7 +82,7 @@
                 </thead>
 
                 <tbody>
-                    @foreach($teachers as $teacher)
+                    @forelse($teachers as $teacher)
                         <tr class="border-b hover:bg-gray-50">
                             <td class="py-3 px-6">{{ $loop->iteration }}</td>
                             <td class="py-3 px-6">{{ $teacher->name }}</td>
@@ -81,7 +91,13 @@
                             <td class="py-3 px-6">{{ $teacher->phone ?? '-' }}</td>
                             <td class="py-3 px-6">{{ $teacher->address ?? '-' }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-3 px-6 text-center text-gray-500">
+                                Tidak ada guru ditemukan.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -102,7 +118,7 @@
             e.preventDefault();
             const formData = new FormData(form);
 
-            const response = await fetch("{{ route('teacher.store') }}", {
+            const response = await fetch("{{ route('admin.teacher.store') }}", {
                 method: "POST",
                 headers: {
                     "X-CSRF-TOKEN": "{{ csrf_token() }}"
@@ -117,7 +133,6 @@
 
             const teacher = await response.json();
 
-            // Tambah ke tabel paling atas
             const newRow = document.createElement('tr');
             newRow.classList.add('border-b', 'hover:bg-gray-50');
             newRow.innerHTML = `

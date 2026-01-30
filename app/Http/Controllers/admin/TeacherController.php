@@ -1,52 +1,50 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\Teacher;
 
 class TeacherController extends Controller
 {
-    // Menampilkan halaman daftar guru
-    public function index()
-    {
-        // Load relasi subject agar tidak N+1
-        $teachers = Teacher::with('subject')->get();
+   public function index(Request $request)
+{
+    $search = $request->search;
 
-        return view('admin.teacher.index', compact('teachers'));
-    }
+    $teachers = Teacher::with('subject')
+        ->when($search, function ($query, $search) {
+            $query->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhereHas('subject', function($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  });
+        })
+        ->get();
 
-    // Menyimpan data guru via AJAX
+    return view('admin.teacher.index', compact('teachers'));
+}
+
+
+
     public function store(Request $request)
     {
-        // Validasi
         $validated = $request->validate([
-            'name'      => 'required|string|max:255',
-            'subject'   => 'required|string|max:255', // ← karena input form pakai "subject"
-            'email'     => 'nullable|email',
-            'phone'     => 'nullable|string|max:20',
-            'address'   => 'nullable|string|max:255',
+            'name' => 'required|string|max:255',
+            'subject' => 'required|string|max:255',
+            'email' => 'nullable|email',
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
         ]);
 
-        /**
-         * Catatan:
-         * Blade kamu memakai input "subject" (string), BUKAN subject_id (foreign key).
-         * Jadi kita simpan teacher.subject_name langsung, tanpa relasi.
-         * 
-         * Atau... kalau kamu mau relasi subject_id beneran,
-         * tinggal bilang nanti aku sesuaikan model & form.
-         */
-
-        // Simpan guru
         $teacher = Teacher::create([
-            'name'         => $validated['name'],
-            'subject_name' => $validated['subject'], // ← Simpan nama subject
-            'email'        => $validated['email'] ?? null,
-            'phone'        => $validated['phone'] ?? null,
-            'address'      => $validated['address'] ?? null,
+            'name' => $validated['name'],
+            'subject_name' => $validated['subject'],
+            'email' => $validated['email'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'address' => $validated['address'] ?? null,
         ]);
 
-        // Balikkan JSON untuk AJAX
         return response()->json($teacher);
     }
 }

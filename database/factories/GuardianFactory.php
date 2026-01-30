@@ -2,19 +2,13 @@
 
 namespace Database\Factories;
 
+use App\Models\Guardian;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Guardians>
- */
 class GuardianFactory extends Factory
 {
-    //protected $model = Guardian::class;
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = Guardian::class;
+
     public function definition(): array
     {
         return [

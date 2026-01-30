@@ -9,13 +9,13 @@
           <div class="ml-10 flex items-baseline space-x-4">
 
             <x-admin.nav-link
-             href="/home"
-             :active="request()->is('home')">home
+             href="/dashboard"
+             :active="request()->is('dashboard')">dashboard
             </x-admin.nav-link>
 
             <x-admin.nav-link
-             href="/kontak"
-             :active="request()->is('kontak')">kontak
+             href="/data siswa"
+             :active="request()->is('data siswa')">data siswa
             </x-admin.nav-link>
 
             <x-admin.nav-link
@@ -24,18 +24,23 @@
             </x-admin.nav-link>
 
             <x-admin.nav-link
-             href="/student"
-             :active="request()->is('student')">student
+             href="/admin/subject"
+             :active="request()->is('subjects')">subjects
             </x-admin.nav-link>
 
             <x-admin.nav-link
-             href="/guardian"
-             :active="request()->is('guardian')">guardian
+             href="admin/teacher"
+             :active="request()->is('teacher')">teacher
             </x-admin.nav-link>
 
             <x-admin.nav-link
              href="/classroom"
              :active="request()->is('classroom')">classroom
+            </x-admin.nav-link>
+
+            <x-admin.nav-link
+             href="/admin/guardian"
+             :active="request()->is('guardian')">guardian
             </x-admin.nav-link>
 
           </div>

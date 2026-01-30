@@ -1,34 +1,38 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Guardian;
 
 class GuardianController extends Controller
 {
-    // Menampilkan halaman daftar guardian
-    public function index()
+    public function index(Request $request)
     {
-        $guardians = Guardian::all();
+        $search = $request->search;
+
+        $guardians = Guardian::when($search, function ($query, $search) {
+            $query->where('nama', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('job', 'like', "%{$search}%");
+        })->get();
+
         return view('admin.guardian.index', compact('guardians'));
     }
 
-    // Menyimpan guardian baru via AJAX
     public function store(Request $request)
     {
-        // Validasi
         $validated = $request->validate([
-            'name'  => 'required|string|max:255',
+            'nama'  => 'required|string|max:255',
             'job'   => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
         ]);
 
-        // Simpan data
         $guardian = Guardian::create($validated);
 
-        // Kembalikan response JSON untuk AJAX
         return response()->json($guardian);
     }
 }

@@ -1,29 +1,59 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\Classroom;
+use Illuminate\Http\Request;
 
 class ClassroomController extends Controller
 {
-    // Menampilkan halaman classroom
     public function index()
     {
         $classrooms = Classroom::all();
-        return view('admin.classroom.index', compact('classrooms'));
+        return view('admin.classrooms.index', compact('classrooms'));
     }
 
-    // Menyimpan data classroom via AJAX
+    public function create()
+    {
+        return view('admin.classrooms.create');
+    }
+
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name'        => 'required|string|max:255',
-            'description' => 'nullable|string|max:500',
+        $request->validate([
+            'name' => ['required', 'string', 'max:255']
         ]);
 
-        $classroom = Classroom::create($validated);
+        Classroom::create([
+            'name' => $request->name
+        ]);
 
-        return response()->json($classroom);
+        return redirect()->route('admin.classrooms.index')->with('success', 'Classroom created successfully.');
+    }
+
+    public function edit(Classroom $classroom)
+    {
+        return view('admin.classrooms.edit', compact('classroom'));
+    }
+
+    public function update(Request $request, Classroom $classroom)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255']
+        ]);
+
+        $classroom->update([
+            'name' => $request->name
+        ]);
+
+        return redirect()->route('admin.classrooms.index')->with('success', 'Classroom updated successfully.');
+    }
+
+    public function destroy(Classroom $classroom)
+    {
+        $classroom->delete();
+
+        return redirect()->route('admin.classrooms.index')->with('success', 'Classroom deleted successfully.');
     }
 }

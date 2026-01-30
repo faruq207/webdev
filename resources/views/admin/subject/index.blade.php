@@ -70,7 +70,7 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const data = new FormData(form);
-            const res = await fetch('{{ route('subject.store') }}', {
+            const res = await fetch('{{ route('admin.subject.store') }}', {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',

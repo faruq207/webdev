@@ -16,7 +16,7 @@
         <div class="flex-1">
 
             <x-admin.header>
-                {{ $title }}
+                {{ $title }} 
             </x-admin.header>
 
             <main class="p-6">

@@ -4,11 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
-    /**
-     * Run the migrations.
-     */
+return new class extends Migration {
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
@@ -16,16 +12,13 @@ return new class extends Migration
             $table->string('name');
             $table->foreignId('classroom_id')->constrained()->onDelete('cascade');
             $table->string('email');
-            $table->string('alamat');
-            $table->string('gender');
-            $table->date('birthday');
+            $table->string('alamat')->nullable();
+            $table->string('gender')->nullable();
+            $table->date('birthday')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('students');
